@@ -1,3 +1,57 @@
+How to build with MSVC
+======================
+
+This is the recommended way of building openvpn-gui on Windows, which is also used when doing OpenVPN Windows releases.
+
+Prerequisites
+-------------
+
+ - Visual Studio 2022 (see below for details)
+ - CMake
+ - vcpkg (add the environment variable ``VCPKG_ROOT`` which points to vcpkg installation)
+
+Visual Studio Components
+------------------------
+
+Having the Build Tools is enough, you do not need the actual IDE.
+In addition to the Microsoft.VisualStudio.Workload.VCTools workload,
+you might also need the following additional components dependending
+on which architectures you build for:
+
+* Microsoft.VisualStudio.Component.VC.ATL.Spectre
+* Microsoft.VisualStudio.Component.VC.ATLMFC.Spectre
+* Microsoft.VisualStudio.Component.UWP.VC.ARM64
+* Microsoft.VisualStudio.Component.VC.Tools.ARM64
+* Microsoft.VisualStudio.Component.VC.ATL.ARM64.Spectre
+* Microsoft.VisualStudio.Component.VC.MFC.ARM64.Spectre
+* Microsoft.VisualStudio.Component.VC.Runtimes.ARM64.Spectre
+* Microsoft.VisualStudio.Component.VC.Runtimes.x86.x64.Spectre
+
+Build steps
+-----------
+
+Run inside MSVC command prompt:
+
+.. code-block::
+
+    c:\Temp\openvpn-gui>cmake -S . --preset x64
+    c:\Temp\openvpn-gui>cmake --build --preset x64-release
+
+To see all presets, run:
+
+.. code-block::
+
+  C:\Users\lev\Projects\openvpn-gui>cmake -S c:\Users\lev\Projects\openvpn-gui --list-presets
+  Available configure presets:
+  "x64"
+  "arm64"
+  "x86"
+  "x64-ovpn3"
+  "arm64-ovpn3"
+  "x86-ovpn3"
+
+You could also open CMake project from MSVC IDE and build from there.
+
 How to build using Cygwin
 =========================
 
@@ -22,7 +76,6 @@ their dependencies. You can install these packages using the standard
 - pkg-config
 - make
 - mingw64-x86_64-gcc-core
-- mingw64-x86_64-openssl
 
 
 Build
@@ -70,7 +123,7 @@ Now install the required development packages:
 
 .. code-block:: bash
 
-    pacman -S base-devel mingw-w64-x86_64-{toolchain,openssl}
+    pacman -S base-devel mingw-w64-x86_64-{toolchain}
 
 Build
 -----
@@ -88,14 +141,3 @@ You can build using these commands:
 
 The above describes how to build the 64-bit version of openvpn-gui.
 If you want to build the 32-bit version, use the ``mingw32.exe`` and in the package names simply replace ``x86_64`` with ``i686``.
-
-
-How to build using openvpn-build
-================================
-
-The `OpenVPN cross-compile buildsystem
-<https://github.com/OpenVPN/openvpn-build>`_ builds OpenVPN GUI along all the
-other OpenVPN dependencies. Instructions and automated scripts for setting up
-the buildsystem are available on the
-`Building OpenVPN using the generic buildsystem <https://community.openvpn.net/openvpn/wiki/BuildingUsingGenericBuildsystem>`_
-page on the OpenVPN community Wiki.

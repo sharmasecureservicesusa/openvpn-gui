@@ -1,3 +1,669 @@
+Version 11.67.0
+===============
+* Feature: Fill username in dialogs with one provided in config file if any
+* Bugfix: Tray tooltip and popup positioning on non-primary monitors
+* Improve Swedish translation
+* Bugfix: Stop the daemon when the management connection is lost
+
+Version 11.63.0
+===============
+
+* GHA: execute cleanup_res_ids.sh
+* res: Major cleanup - remove unused resource strings
+* Do not delete entropy data when clearing passwords
+* Italian language update
+* res: Remove obsolete strings related to support for OpenVPN < 2.0
+* res: Fix some errors in English GUI texts
+* Typo in french error message
+* small fix to some grammar errors in the French translations
+* Suppport for auth-user-pass prompt with username-only
+* Use a proper version comparison for openvpn version
+* Remove trailing semicolon from some macros
+* Update github actions
+* Migrate config renovate.json
+* Update github actions
+* GHA: clean up the action pinning
+
+Version 11.62.0
+===============
+
+* Add Greek translation
+* Update Czech translation
+
+Version 11.61.0
+===============
+
+* Update Russian translation
+
+Version 11.60.0
+===============
+
+* Update copyright year in About dialog
+
+Version 11.59.0
+===============
+
+* Authorize config before opening the service pipe
+* Remove dependence on pathcch.dll not in Windows 7
+
+Version 11.58.0
+===============
+
+* Check the return value of GetProp()
+* Make config path check similar to that in interactive service
+* Escape the type id of password message received from openvpn
+* Add a message source for event logging
+* Check correct management daemon path when OpenVPN3 is enabled
+* Fix OpenVPN3 radio button label size when OVPN3 is enabled
+* Use GetTempPath() for debug file in plap as well
+* Migrate all saved plain usernames to encrypted format
+
+Version 11.57.0
+===============
+
+* Explicitly check that urls start with http:// or https://
+* Replace % characters in param->id as it's used in format template
+* Disallow Windows special filenames for imported profile
+* Error out if imported profile file name is too long
+* Check the path of the process listening on management port
+* Avoid blocking calls during WM_OVPN_ECHOMSG processing
+* Check for null text in ShowTrayBalloon()
+* Encrypt username saved in registry
+
+Version 11.56.0
+===============
+
+* Use WM_CONTEXTMENU instead of WM_RBUTTONUP
+
+Version 11.55.0
+===============
+
+* Update Chinese (simplified) localization
+
+Version 11.54.0
+===============
+
+* Improve Turkish (tr) localization for OpenVPN GUI
+* Update French localization
+
+Version 11.53.0
+===============
+
+* Keep PLAP dialog alive by simulating user activity
+* Hide password reveal eye icon when no response box is shown
+* Italian language update
+* PLAP: add support for webauth
+
+Version 11.52.0
+===============
+
+* Use correct %TEMP% directory for debug log file
+* Disable config in menu listing if its ovpn file becomes inaccessible
+
+Version 11.51.0
+===============
+
+* Higher resolution eye icons
+* Support for concatenating OTP with password
+* Optionally always prompt for OTP
+* Fix tooltip positioning when the taskbar is at top
+
+Version 11.50.0
+===============
+
+* Translation improvements (Italian)
+
+Version 11.49.0
+===============
+
+Bugfixes
+--------
+* Fix crash when password contains space, \ or "
+
+Version 11.48.0
+===============
+
+Bugfixes
+--------
+* Fix truncation of text in tooltip
+
+Version 11.47.0
+===============
+
+Bugfixes
+--------
+* Fix tray icon state change for persistent connections
+
+Version 11.46.0
+===============
+
+Version 11.45.0
+===============
+* Cmake build system updates
+* Include full version in IV_GUI_VER
+
+Version 11.44.0
+===============
+* BUILD.rst documentation updates
+* Reformat using uncrustify
+* Remove obsolete options from --help output
+
+Version 11.43.0
+===============
+
+Version 11.42.0
+===============
+
+New features
+------------
+* Add a password reveal button in dialogs
+
+Bug fixes
+---------
+* Add back the delay before management interface is ready
+
+Version 11.40.0
+===============
+
+Removed feature
+--------------
+- Private key password change feature no longer supported
+
+Version 11.39.0
+===============
+
+Bug fixes
+---------
+* Make --command disconnect_all work again
+
+Version 11.38.0
+===============
+
+Bug fixes
+---------
+* Fix memory leaks in PLAP and localization.c
+
+Updates
+-------
+* Replace sleep() by wait with message pump
+* Remove tray icon during exit processing
+* Use the status window as owner of dialogs in same thread
+
+Version 11.37.0
+===============
+
+Bug fixes
+---------
+* Fix broken tray icon menu with single profile (regression in 11.36.0) (#592)
+
+Version 11.36.0
+===============
+
+Updates
+-------
+* Do not open multiple instances of Settings window
+* Do not use assert in debug builds
+* Translations (Italian)
+
+Bug fixes
+---------
+* Use a list instead of array for connection list
+* Handle possible wraparound of time in auto-close of dialogs
+* Fix missing files in dist tarball
+* Check return value of SetProp() (fixes crash reported in github issue #577)
+
+Version 11.35.0
+===============
+
+Updates
+-------
+* Translations (Italian, Chinese-Simplified)
+* Notify user if connection completes with route addition errors
+
+Version 11.34.0
+===============
+
+New features
+------------
+* Connections active on exit/logout are now automatically restarted
+  in the next session of the GUI
+
+Updates
+-------
+* Support for WEB_AUTH request from the server
+* Persistent connections are now shown in a submenu even if
+  nested-menu-view is not active
+
+Bug fixes
+---------
+* Fix truncated text in German localization of settings dialog
+* Fix the issue of management-password truncated at 15 bytes
+
+Version 11.33.0 (2022-12-15)
+============================
+
+Updates
+-------
+* RTL support in message boxes and echo message window
+* Target for mingw build changed to _WIN32_WINNT_WIN7
+* Translations (Farsi, Chinese simplified)
+* Localize daemon state names and PLAP dialog
+* Always show persistent connections as a separate group
+
+Bug fixes
+---------
+* Fix disconnection failure when management interface repeatedly
+  tries to connect and fails in some corner cases
+
+Version 11.32.0 (2022-12-02)
+============================
+
+New features
+------------
+* Support for RTL layout (for Farsi) and bidirectional text
+
+Updates
+-------
+* Translations (Chinese simplified)
+
+Version 11.31.0 (2022-11-07)
+============================
+
+Updates
+-------
+* Update README
+* Forget passwords while stopping persistent connections
+
+Version 11.30.0 (2022-11-04)
+============================
+
+New features
+-----------
+* Pre-logon access provider for starting connections from login screen
+* Persistent connections: Connections in config-auto folder started by
+  automatic service now visible and controllable from the GUI
+* Handle pkcs11-id query from daemon
+* Support for OpenVPN 3
+
+Updates
+-------
+* Translations (Chinese simplified)
+* Added a config file parser
+* Qspectre protection and control flow guard
+* Automatically find and use a free port for management interface
+
+Version 11.29.0 (2022-05-31)
+============================
+
+Updates
+-------
+* MSVC and CI build improvements
+* Load legacy provider if required
+* OpenSSL initializations: set OPENSSL_CONF and OPENSSL_MODULES
+* Support for OpenSSL 3 in MSVC builds
+
+Bug fixes
+---------
+* Username string escape in CRV response
+
+Version 11.27.0 (2021-12-15)
+============================
+
+Updates
+-------
+* Github action improvements
+* Allow for longer challenge response text (up to 120 characters)
+* Support import as a context menu for .ovpn files
+  Facilitates automatic import of downloaded ovpn files
+* Check content-deposition when importing from URL
+
+Bug fixes
+---------
+* Include applink for change password
+* Character remapping in filename of imported configs
+
+Version 11.26.0 (2021-10-05)
+============================
+
+New features
+------------
+* Implement importing of profile from a URL
+* New "--command import" command line option
+* Option to disable echo messages
+
+Updates
+-------
+* Translations (Japanese)
+
+Bug fixes
+---------
+* Correctly parse challenge response containing ': character
+
+
+Version 11.25.0 (2021-06-17)
+============================
+
+New features
+------------
+* Support for CR_TEXT challenge from server
+* Support for web-based authentication (OPEN_URL)
+
+Updates
+-------
+* Make resource files MSVC compliant
+* Github actions use cmake instead of msvc project
+
+Version 11.24.0 (2021-04-21)
+============================
+
+Updates
+-------
+* Translations (Polish, Portuguese)
+* Remove limit on max number of configs
+* Command line option for management_port_offset
+
+Version 11.23.0 (2021-02-24)
+============================
+
+New features
+------------
+* User configurable management_port_offset & menu_view
+* Display of echo messages from server
+* Indicate profiles in connecting state by a check-mark
+* New language: Farsi
+* Open all active connection status windows by double-click
+
+Version 11.21.0 (2020-12-09)
+============================
+
+Updates
+-------
+* Update README
+* Add logging support for pre/up/down scripts
+
+Version 11.19.0 (2020-09-21)
+============================
+
+New features
+------------
+* Per-monitor DPI scaling support
+
+Updates
+-------
+* Always use interactive service (even for admin users)
+* Allow config directories to nest deep up to 20 levels
+* Translations (Dutch, Ukrainian)
+
+Version 11.17.0 (2020-09-01)
+============================
+
+Updates
+-------
+* Startup option now named "Launch on User Logon"
+
+Version 11.16.0 (2020-08-12)
+============================
+
+Updates
+-------
+* Translations (Danish, German)
+
+Bug fixes
+---------
+* Do not do escape processing of static-challenge response
+
+Version 11.15.0 (2020-04-16)
+============================
+
+New features
+------------
+* Add "--command rescan" to rescan config folders
+
+Updates
+-------
+* Allow overwriting of profiles during import
+* MSVC build support
+
+Bug fixes
+---------
+* Remove CRLF in base64 output
+
+Version 11.15.0 (2019-10-30)
+============================
+
+Updates
+-------
+* Translations (Finnish)
+
+Version 11.13.0 (2019-04-19)
+============================
+
+Updates
+-------
+* Appveyor/CI improvements
+* Translations (Russian)
+
+Version 11.12.0 (2019-02-20)
+============================
+
+New features
+------------
+* Nested config menu display
+  User selectable from settings: flat/nested/auto
+* Setting of env variables from server: 'echo setenv name var'
+* New language: Simplified Chinese
+
+Updates
+-------
+* Translations (Italian, Korean, Dutch)
+* Use a dynamic array for configuration profile list
+* Ignore pushed --route-method when using interactive service
+* Service-only menu item removed
+* Set 'notepad.exe' as the fallback editor
+* Do not clear saved passwords on verification failure
+
+Bug fixes
+---------
+* Display IP address correctly when only IPv6 is assigned
+* 'openvpn-gui --help' not to be treated as a running instance
+* 'echo save-passwords' should not override 'disable_save_passwords'
+  enforced by an Administrator
+
+Version 11.10.0 (2018-03-02)
+============================
+
+New features
+------------
+* Display assigned IPs and connection stats on status window
+* Support sending commands to running instance
+* Add restart button to connection menus
+* Auto submit saved auth-user-pass credentials after a brief delay
+
+Updates
+-------
+* Translations (German, Russian, French)
+* In '--connect profile-name' make the extension (.ovpn) optional
+* Treat --connect as --command connect in case GUI is already running
+* Allow the GUI to run without any registry keys present using defaults
+* Check for invalid characters in user inputs
+
+Bug fixes
+---------
+* Correct parsing of the process ID returned by interactive service
+
+Version 11.9.0 (2017-09-26)
+===========================
+
+New features
+------------
+* Highlight (color) warning and error messages in status window
+
+Updates
+-------
+* Translations (French)
+* Add instruction how to build using MSYS2
+
+Version 11.8.0 (2017-07-25)
+===========================
+
+Updates
+-------
+* Translations (Ukrainian, Russian)
+* Add warning to credential dialogs on retry after auth failure
+
+Version 11.7.0 (2017-06-20)
+===========================
+
+Updates
+-------
+* Translations (German, Finnish)
+* Set focus to password field when username is filled
+* Close registry keys and service handles after use
+
+Version 11.6.0 (2017-05-12)
+===========================
+
+Updates
+-------
+* Close token handle in GetProcessTokenGroups()
+* Translations (Korean)
+* Several AppVeyor build improvements
+
+Version 11.5.0 (2017-03-22)
+===========================
+
+New features
+------------
+* Add a system-wide option to disable the password save feature
+* Parse ECHO directives from openvpn
+  - "echo forget-passwords"
+  - "echo save-passwords"
+* New language: Czech
+
+Updates
+-------
+* Translations (French)
+* AppVeyor build support
+* Readme: add AppVeyor and travis badge
+* Check group membership without needing connection to DC
+* Update travis-ci
+* Target changed to _WIN32_WINNT_VISTA
+* Fix truncation of usage message shown with --help
+* Enable ASLR and DEP
+* Close service pipe in case of startup error
+* Update README
+* Added Windows Vista/Win7/Win8/Win8.1/Win10 to compatibility manifest
+* Suppress warning popups if silent_connection is set
+* Translations (Dutch, Chinese-traditional)
+
+Bug fixes
+---------
+* Do not set status as connected when connection completes with errors
+
+Version 11.4.0 (2016-12-16)
+===========================
+
+Updates
+-------
+* Load icons at sizes given by DPI-dependent system metric
+* Add 24x24 and 20x20 versions of each icon.
+
+Version 11.3.0 (2016-12-02)
+===========================
+
+Updates
+-------
+* Translations (Norwegian)
+
+Version 11.2.0 (2016-11-25)
+===========================
+
+New features
+------------
+* Make the program DPI aware
+
+Version 11.1.0 (2016-11-17)
+===========================
+
+New features
+------------
+* Support pkcs11 token insertion request and pin input
+* Handle dynamic challenge/response
+* Make options saved in registry editable by user
+* Use file associations to open config and log
+* Save username and optionally passwords
+* Add "Launch on startup" setting
+* New Windows 8 styled system tray icons.
+* Support user and global config directories
+
+Updates
+-------
+* Translations (Ukrainian, Russian, Italian, Dutch, Portuguese)
+* Check for interactive service only if OpenVPN version is >= 2.4
+* Update About page
+* Do not start a connection when a previous thread has not fully exited
+* Force-kill any openvpn processes that fail to stop
+* NUL terminate messages received from interactive service
+* Improve the message shown when no config files are found
+* Remove unused nsis installer
+* CI-build: add build with --disable-password-change and other improvements
+* Add instructions on how to build openvpn-gui using openvpn-build
+* Rename README as README.rst and modernize it
+* Rescan configs even when connections are active
+* Read errors from the service pipe and handle fatal ones
+* Update build instructions
+* Handle interactive service policy restrictions
+* Remove "Run with highest privilege available"
+
+Bug fixes
+---------
+* Fix exit handling while in modal loops
+* Fix some duplicate resource ids
+* Handle empty strings in Base64Encode
+* Ensure strings read from registry are null terminated
+* Fix wrongly used o.conn[config] in place of current config c
+* Fix potential out-of-bounds access
+
+Version 11 (2016-02-22)
+=======================
+
+New features
+------------
+* "Import file" feature
+
+Updates
+-------
+* Warn if integrative service is not installed or not running
+* Updating README build instructions
+* Better error reporting when connection fails to come up
+* Put --log first in the command line
+* Fix the path of notepad.exe
+* Change default log file location to a OpenVPN/log in user's profile directory
+* Do not use interactive service if running as admin
+* cleanup .travis.yml
+
+Version 10(2016-01-04)
+======================
+
+Updates
+-------
+* Support for travis-ci builds
+
+
+Version 9 (2016-01-04)
+======================
+
+Updates
+-------
+* Run with highest privilege available
+* Do not disconnect on suspend
+* Convert changes.txt to CHANGES.rst
+* Translations (Russian, Ukrainian)
+
+Bug fixes
+---------
+* Fix errors reported by cppcheck
+
 Version 7 (2015-02-27)
 ======================
 

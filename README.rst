@@ -19,7 +19,7 @@ branch. OpenVPN-GUI gets installed by default in all OpenVPN installers.
 Installation using the official OpenVPN installers
 **************************************************
 
-* Download an `OpenVPN installer <https://openvpn.net/index.php/open-source.html>`_
+* Download an `OpenVPN installer <https://openvpn.net/index.php/download/community-downloads.html>`_
 * If you have a previous version of OpenVPN GUI running, shut it down.
   Make sure it's closed by ALL logged on users.
 
@@ -28,10 +28,12 @@ Installation using the official OpenVPN installers
 Manual installation of OpenVPN GUI
 **********************************
 
-* `Download <https://openvpn.net/index.php/download/community-downloads.html>`_
-  and install OpenVPN
+* First install OpenVPN using an official installer as described above.
 
-* Download OpenVPN GUI of your choice and save it in OpenVPN's bin folder.
+* Build your own version of OpenVPN GUI from source.  See `BUILD.rst <BUILD.rst>`_
+  for build instructions. From the build tree copy *openvpn-gui.exe*,
+  *libopenvpn_plap.dll*, *openvpn-plap-install.reg* and *openvpn-plap-uninstall.reg*
+  to OpenVPN's bin folder.
   Default is *C:\\Program Files\\OpenVPN\\bin\\*. You must put it in this folder
   because OpenVPN GUI depends on the OpenSSL DLLs installed in this folder by
   OpenVPN.
@@ -51,7 +53,7 @@ configuration file with .ovpn suffix. Any text editor (e.g. notepad.exe) can be
 used to create a OpenVPN configuration files. Note that *log* and *log-append*
 options are ignored as OpenVPN GUI redirects the normal output to a log file
 itself. There are sample config files in the *sample-config* folder. Please
-refer to the `OpenVPN project homepage <https://openvpn.net>`_ for more
+refer to the `OpenVPN How To <https://openvpn.net/community-resources/how-to/#creating-configuration-files-for-server-and-clients>`_ for more
 information regarding creating the configuration file.
 
 Once the configuration file is ready, you need to let OpenVPN GUI know about it.
@@ -69,6 +71,9 @@ There are three ways to do this:
   and to add the user to it. This will only work if admin-level credentials are
   available.
 * Use the "Import file" function in OpenVPN GUI itself
+* See the section on `Persistent or Pre-started connections`_
+  for how to use OpenVPN GUI to conftrol configurations in
+  *C:\\Program Files\\OpenVPN\\config-auto\\* that are started by the automatic service.
 
 Using OpenVPN GUI
 #################
@@ -94,30 +99,76 @@ may be optionally included. Example::
     OR
     openvpn-gui --connect office
 
+Starting version 11.34, any connections active when OpenVPN GUI exits or the user
+logs out are automatically reconnected when OpenVPN GUI is restarted.
+
 To get help with OpenVPN GUI please use one of the official `OpenVPN support
 channels <https://community.openvpn.net/openvpn/wiki/GettingHelp>`_.
 
-Running OpenVPN GUI as a Non-Admin user
-***************************************
+Running OpenVPN GUI
+*******************
 
-OpenVPN 2.3.x and earlier bundle an OpenVPN GUI version (< 11) which has to be
-run as admin for two reasons
+Run OpenVPN-GUI as normal user by double clicking on the icon. No
+administrative privileges or `runas-administrator` options are required.
+It just works as limited user with the help of Interactive Service which
+is enabled by default.
 
-* OpenVPN GUI registry keys are stored in system-wide location
-  under HKEY_LOCAL_MACHINE, and they are generated when OpenVPN GUI was
-  launched the first time
-* OpenVPN itself requires admin-level privileges to modify network settings
+Persistent or Pre-started connections
+*************************************
 
-OpenVPN GUI 11 and later can make full use of the Interactive Service
-functionality in recent versions of OpenVPN. This changes a number of
-things:
+Starting release 2.5.8 (GUI version 11.30), OpenVPN GUI can
+control connections started by the "automatic service"
+(OpenVPNService) --- also referred to as persistent connections.
+OpenVPNService, if running, starts all connection profiles
+listed in the `config-auto` directory in the installation path.
 
-* OpenVPN GUI can store its settings in user-specific part of the registry under
-  HKEY_CURRENT_USER
-* OpenVPN is able to delegate certain privileged operations, such as adding
-  routes, to the Interactive service, removing the need to run OpenVPN with
-  admin privileges. Note that for this to work the *OpenVPNServiceInteractive*
-  system service has to be enabled and running.
+By default, such connections are scanned for, and attempt is
+made to attach to their management interfaces if available.
+User can then view the status of these connections, and disconnect,
+reconnect, detach or re-attach them using the menu items.
+
+It requires that such connections be started with
+`--management 127.0.0.1 port [pw-file]` option in their config file.
+`pw-file` containing a password is optional, but highly recommended.
+The password should be a single line of text, preferably shorter than 128
+characters of plain ascii.
+Further, if `--auth-user-pass` or any such options requiring
+interactive user input are present, the config file must also
+contain `--management-query-passwords`.
+
+This feature may be controlled by changing the `Persistent Connections`
+setting in the `General` tab of the `Settings` menu: choose `auto`
+for the default behaviour described above, `manual` to enumerate
+and list such connections but not auto-attach, or `disable` to not scan
+auto-started connection profiles.
+
+Interactively starting connections before logon
+***********************************************
+
+Starting release 2.6 (GUI version 11.30), "Start Before Logon"
+aka Pre-Logon Access Provider is supported. This feature is not
+enabled by default. It may be enabled during installation or
+through the `General Settings` menu of the GUI via the
+`Start Before Logon` check mark.
+
+Only `persistent connection` profiles described in the previous
+section will be listed on the login screen. Ensure that
+connections that may be interactively started from login
+screen are setup in the `config-auto` folder, `OpenVPNService`
+is running, and these connections are visible and controllable
+from the GUI.
+
+In addition to that, PLAP profiles must contain::
+
+    setenv IV_SSO webauth
+
+to indicate that client supports web-based (as QR code for PLAP)
+authentication method.
+
+Once those pre-requisites are satisfied, the login screen will
+display an icon for `Pre-Logon Access Providers`, clicking which
+will bring up a list of OpenVPN connection profiles available, and
+allow connecting or disconnecting them interactively.
 
 Run Connect/Disconnect/Preconnect Scripts
 *****************************************
@@ -175,6 +226,9 @@ exit
 rescan
      Rescan the config folders for changes
 
+import ``path``
+     Import the config file pointed to by ``path``.
+
 If no running instance of the GUI is found, these commands do nothing
 except for *--command connect config-name* which gets interpreted
 as *--connect config-name*
@@ -214,6 +268,11 @@ ovpn_admin_group
 disable_save_passwords
     Set to a nonzero value to disable the password save feature.
     Default: 0
+
+auto_config_dir
+    If persistent connection support is enabled and the so-called automatic
+    service (OpenVPNService) is running, any config files in this folder are
+    scanned and listed in the list of connection profiles.
 
 User Preferences
 ****************
@@ -261,11 +320,6 @@ silent_connection
     not be shown while connecting. Warnings such as interactive service
     not started or multiple config files with same name are also suppressed.
 
-service_only
-    If set to "1", OpenVPN GUI's normal "Connect" and "Disconnect"
-    actions are changed so they start/stop the OpenVPN service instead
-    of launching openvpn.exe directly.
-
 show_balloon
     0: Never show any connected balloon
 
@@ -279,6 +333,13 @@ config_menu_view
     1: Force flat menu
 
     2: Force nested menu
+
+disable_popup_messages
+    If set to 1 echo messages are ignored
+
+popup_mute_interval
+    Amount of time in hours for which repeated echo messages are not displayed.
+    Defaults to 24 hours.
 
 management_port_offset
     The management interface port is chosen as this offset plus a connection specific index.

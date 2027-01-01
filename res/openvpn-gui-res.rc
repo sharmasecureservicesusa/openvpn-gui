@@ -38,10 +38,15 @@ ID_ICO_APP           ICON  DISCARDABLE  "openvpn-gui.ico"
 ID_ICO_CONNECTED     ICON  DISCARDABLE  "connected.ico"
 ID_ICO_CONNECTING    ICON  DISCARDABLE  "connecting.ico"
 ID_ICO_DISCONNECTED  ICON  DISCARDABLE  "disconnected.ico"
+ID_ICO_EYE           ICON  DISCARDABLE  "eye.ico"
+ID_ICO_EYESTROKE     ICON  DISCARDABLE  "eye-stroke.ico"
 
-#ifdef _MSC_VER
-#include "openvpn-gui-res-en-msvc.rc"
+#ifdef ENABLE_OVPN3
+#define ADVANCED_DIALOG_HEIGHT 320
 #else
+#define ADVANCED_DIALOG_HEIGHT 280
+#endif
+
 #include "openvpn-gui-res-cs.rc"
 #include "openvpn-gui-res-de.rc"
 #include "openvpn-gui-res-dk.rc"
@@ -61,9 +66,9 @@ ID_ICO_DISCONNECTED  ICON  DISCARDABLE  "disconnected.ico"
 #include "openvpn-gui-res-se.rc"
 #include "openvpn-gui-res-tr.rc"
 #include "openvpn-gui-res-ua.rc"
+#include "openvpn-gui-res-el.rc"
 #include "openvpn-gui-res-zh-hans.rc"
 #include "openvpn-gui-res-zh-hant.rc"
-#endif
 
 /* Version information and such */
 VS_VERSION_INFO VERSIONINFO
@@ -95,6 +100,7 @@ BEGIN
             , LANG_UKRAINIAN,   1200
             , LANG_CHINESE,     1200
             , LANG_KOREAN,      1200
+	    , LANG_GREEK,       1200
     END
 
     BLOCK "StringFileInfo"

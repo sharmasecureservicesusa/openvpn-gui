@@ -20,20 +20,22 @@ dnl  59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
 AC_PREREQ(2.59)
 define([_GUI_VERSION_MAJOR], [11])
-define([_GUI_VERSION_MINOR], [24])
+define([_GUI_VERSION_MINOR], [68])
 AC_INIT([OpenVPN GUI],[_GUI_VERSION_MAJOR],[openvpn-devel@lists.sourceforge.net],[openvpn-gui],[https://github.com/openvpn/openvpn-gui/])
 AC_DEFINE([PACKAGE_VERSION_RESOURCE], [_GUI_VERSION_MAJOR,_GUI_VERSION_MINOR,0,0], [Version in windows resource format])
 AC_DEFINE([PACKAGE_VERSION_RESOURCE_STR], ["_GUI_VERSION_MAJOR._GUI_VERSION_MINOR.0.0"], [Version as a string])
-AC_DEFINE([GUI_COPYRIGHT_YEAR_END], ["2020"], [Last copyright year for GUI in About tab])
-AC_DEFINE([CORE_COPYRIGHT_YEAR_END], ["2020"], [Last copyright year for daemon in About tab])
 AC_CONFIG_AUX_DIR([.])
 AM_CONFIG_HEADER([config.h])
 AC_CONFIG_SRCDIR([main.h])
-AM_INIT_AUTOMAKE
+AM_INIT_AUTOMAKE([subdir-objects])
 AC_CANONICAL_HOST
 AC_USE_SYSTEM_EXTENSIONS
 AC_PROG_CC_C99
+AC_PROG_CXX
 AC_CHECK_TOOL([WINDRES], [windres])
+AC_CHECK_TOOLS([WINDMC], [windmc mc.exe])
+LT_INIT([win32-dll])
+LT_LANG([Windows Resource])
 
 AC_ARG_ENABLE(
 	[distonly],
@@ -43,16 +45,18 @@ AC_ARG_ENABLE(
 )
 
 AC_ARG_ENABLE(
-	[password-change],
-	[AS_HELP_STRING([--disable-password-change], [disable password change support @<:@default=yes@:>@])],
-	,
-	[enable_password_change="yes"]
+	[ovpn3],
+	[AS_HELP_STRING([--enable-ovpn3], [enable openvpn3 agent and client @<:@default=no@:>@])],
+	[
+		AC_DEFINE([ENABLE_OVPN3], 1, [Use openvpn3 agent instead of interactive service])
+		PKG_CHECK_MODULES([JSON], [json-c])
+	]
 )
 
 case "$host" in
 	*-mingw*)
 		CPPFLAGS="${CPPFLAGS} -DWIN32_LEAN_AND_MEAN"
-		CPPFLAGS="${CPPFLAGS} -D_WIN32_WINNT=_WIN32_WINNT_VISTA -DWINVER=_WIN32_WINNT"
+		CPPFLAGS="${CPPFLAGS} -D_WIN32_WINNT=_WIN32_WINNT_WIN7 -DWINVER=_WIN32_WINNT"
 		LDFLAGS="${LDFLAGS} -Wl,--nxcompat,--dynamicbase"
 
 		dnl older mingw doesn't support `--high-entropy-va`
@@ -67,29 +71,14 @@ case "$host" in
 		;;
 esac
 
+AC_CHECK_LIB(cryptui, CryptUIDlgViewContext)
+
 AC_PROG_CPP
 AC_PROG_INSTALL
 AC_PROG_LN_S
 AC_PROG_MAKE_SET
 
-if test "${enable_password_change}" = "yes"; then
-PKG_PROG_PKG_CONFIG
-PKG_CHECK_MODULES(
-	[OPENSSL_CRYPTO],
-	[libcrypto >= 0.9.6],
-	,
-	[AC_CHECK_LIB(
-		[crypto],
-		[RSA_new],
-		[OPENSSL_CRYPTO_LIBS="-lcrypto"],
-		[test "${enable_distonly}" = "no" && AC_MSG_ERROR([Cannot find OpenSSL library])]
-	)]
-)
-else
-	AC_DEFINE([DISABLE_CHANGE_PASSWORD],[1],[disable password change])
-fi
+test "${GCC}" = "yes" && CFLAGS="${CFLAGS} -pedantic -Wall -Wextra -Wno-cast-function-type -Werror"
 
-test "${GCC}" = "yes" && CFLAGS="${CFLAGS} -pedantic -Wall -Wextra"
-
-AC_CONFIG_FILES([Makefile])
+AC_CONFIG_FILES([Makefile plap/Makefile])
 AC_OUTPUT

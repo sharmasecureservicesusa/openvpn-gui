@@ -23,6 +23,8 @@ RCCOMPILE = $(WINDRES) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) \
 
 AUTOMAKE_OPTIONS = foreign 1.9
 
+DISTCHECK_CONFIGURE_FLAGS = --host=x86_64-w64-mingw32
+
 MAINTAINERCLEANFILES = \
 	config.log config.status \
 	$(srcdir)/Makefile.in  $(srcdir)/configure \
@@ -32,13 +34,17 @@ MAINTAINERCLEANFILES = \
 	$(srcdir)/config.guess $(srcdir)/config.sub \
 	$(srcdir)/compile
 
+SUBDIRS = . plap
 bin_PROGRAMS = openvpn-gui
 
 dist_doc_DATA = \
+	BUILD.rst \
+	CHANGES.rst \
 	COPYRIGHT.GPL \
-	COPYING
+	COPYING \
+	README.rst
 
-AM_CPPFLAGS = $(OPENSSL_CRYPTO_CFLAGS) -D_UNICODE
+AM_CPPFLAGS = -D_UNICODE $(JSON_CFLAGS)
 AM_CFLAGS = -municode
 
 openvpn_gui_RESOURCES = \
@@ -69,9 +75,17 @@ openvpn_gui_RESOURCES = \
 	res/disconnected.ico \
 	res/openvpn-gui.ico \
 	res/reconnecting.ico \
-	res/openvpn-gui.manifest
+	res/eye.ico \
+	res/eye-stroke.ico \
+	res/openvpn-gui.manifest \
+	res/tileimage.bmp
 
-EXTRA_DIST = $(openvpn_gui_RESOURCES)
+EXTRA_DIST = $(openvpn_gui_RESOURCES) \
+	CMakeLists.txt \
+	CMakePresets.json \
+	config-msvc.h.in \
+	.editorconfig \
+	.kateconfig
 
 openvpn_gui_SOURCES = \
 	main.c main.h \
@@ -81,7 +95,6 @@ openvpn_gui_SOURCES = \
 	viewlog.c viewlog.h \
 	service.c service.h \
 	options.c options.h \
-	passphrase.c passphrase.h \
 	proxy.c proxy.h \
 	registry.c registry.h \
 	scripts.c scripts.h \
@@ -94,12 +107,17 @@ openvpn_gui_SOURCES = \
 	save_pass.c save_pass.h \
 	env_set.c env_set.h \
 	echo.c echo.h \
-	openvpn-gui-res.h
+	as.c as.h \
+	pkcs11.c pkcs11.h \
+	config_parser.c config_parser.h \
+	qr.c qr.h \
+	qrcodegen/qrcodegen.c qrcodegen/qrcodegen.h \
+	openvpn-gui-res.h \
+	eventmsg.mc
 
 openvpn_gui_LDFLAGS = -mwindows
 openvpn_gui_LDADD = \
 	openvpn-gui-res.o \
-	$(OPENSSL_CRYPTO_LIBS) \
 	-lws2_32 \
 	-lcomctl32 \
 	-lwinhttp \
@@ -108,7 +126,17 @@ openvpn_gui_LDADD = \
 	-lnetapi32 \
 	-lole32 \
 	-lshlwapi \
-	-lsecur32
+	-lsecur32 \
+	-lwininet \
+	-liphlpapi \
+	-lntdll \
+	$(JSON_LIBS)
+
+BUILT_SOURCES = eventmsg.h
+CLEANFILES = eventmsg.h
 
 openvpn-gui-res.o: $(openvpn_gui_RESOURCES) $(srcdir)/openvpn-gui-res.h
 	$(RCCOMPILE) -i $< -o $@
+
+eventmsg.h: eventmsg.mc
+	$(WINDMC) -U $<

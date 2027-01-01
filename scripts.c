@@ -51,30 +51,37 @@ RunPreconnectScript(connection_t *c)
     struct _stat st;
     int i;
 
+    CLEAR(si);
+    CLEAR(pi);
+
     /* Cut off extention from config filename and add "_pre.bat" */
     int len = _tcslen(c->config_file) - _tcslen(o.ext_string) - 1;
-    _sntprintf_0(cmdline, _T("%s\\%.*s_pre.bat"), c->config_dir, len, c->config_file);
+    _sntprintf_0(cmdline, _T("%ls\\%.*ls_pre.bat"), c->config_dir, len, c->config_file);
 
     /* Return if no script exists */
     if (_tstat(cmdline, &st) == -1)
+    {
         return;
+    }
 
-    // Create the filename of the logfile
+    /* Create the filename of the logfile */
     TCHAR script_log_filename[MAX_PATH];
-    _sntprintf_0(script_log_filename, _T("%s\\%s_pre.log"), o.log_dir, c->config_name);
+    _sntprintf_0(script_log_filename, _T("%ls\\%ls_pre.log"), o.log_dir, c->config_name);
 
-    // Create the log file
+    /* Create the log file */
     SECURITY_ATTRIBUTES sa;
     CLEAR(sa);
     sa.nLength = sizeof(SECURITY_ATTRIBUTES);
     sa.lpSecurityDescriptor = NULL;
     sa.bInheritHandle = TRUE;
 
-    HANDLE logfile_handle = CreateFile(script_log_filename, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
-                                       &sa, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-
-    CLEAR(si);
-    CLEAR(pi);
+    HANDLE logfile_handle = CreateFile(script_log_filename,
+                                       GENERIC_WRITE,
+                                       FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                       &sa,
+                                       CREATE_ALWAYS,
+                                       FILE_ATTRIBUTE_NORMAL,
+                                       NULL);
 
     /* fill in STARTUPINFO struct */
     GetStartupInfo(&si);
@@ -89,26 +96,34 @@ RunPreconnectScript(connection_t *c)
      * so we use the default process env here.
      */
 
-    if (!CreateProcess(NULL, cmdline, NULL, NULL, TRUE,
+    if (!CreateProcess(NULL,
+                       cmdline,
+                       NULL,
+                       NULL,
+                       TRUE,
                        (o.show_script_window ? CREATE_NEW_CONSOLE : CREATE_NO_WINDOW),
-                       NULL, c->config_dir, &si, &pi))
-        return;
-
-    for (i = 0; i <= (int) o.preconnectscript_timeout; i++)
+                       NULL,
+                       c->config_dir,
+                       &si,
+                       &pi))
     {
-        if (!GetExitCodeProcess(pi.hProcess, &exit_code))
-            goto out;
-
-        if (exit_code != STILL_ACTIVE)
-            goto out;
-
-        Sleep(1000);
+        goto out;
     }
+
+    /* Wait process without blocking msg pump */
+    for (i = 0; i <= (int)o.preconnectscript_timeout; i++)
+    {
+        if (!GetExitCodeProcess(pi.hProcess, &exit_code) || exit_code != STILL_ACTIVE
+            || !OVPNMsgWait(1000, NULL))
+        {
+            break;
+        }
+    }
+
 out:
-    CloseHandle(pi.hThread);
-    CloseHandle(pi.hProcess);
-    if (logfile_handle != NULL)
-        CloseHandle(logfile_handle);
+    CloseHandleEx(&pi.hThread);
+    CloseHandleEx(&pi.hProcess);
+    CloseHandleEx(&logfile_handle);
 }
 
 
@@ -122,33 +137,43 @@ RunConnectScript(connection_t *c, int run_as_service)
     struct _stat st;
     int i;
 
+    CLEAR(si);
+    CLEAR(pi);
+
     /* Cut off extention from config filename and add "_up.bat" */
     int len = _tcslen(c->config_file) - _tcslen(o.ext_string) - 1;
-    _sntprintf_0(cmdline, _T("%s\\%.*s_up.bat"), c->config_dir, len, c->config_file);
+    _sntprintf_0(cmdline, _T("%ls\\%.*ls_up.bat"), c->config_dir, len, c->config_file);
 
     /* Return if no script exists */
     if (_tstat(cmdline, &st) == -1)
+    {
         return;
+    }
 
     if (!run_as_service)
-        SetDlgItemText(c->hwndStatus, ID_TXT_STATUS, LoadLocalizedString(IDS_NFO_STATE_CONN_SCRIPT));
+    {
+        SetDlgItemText(
+            c->hwndStatus, ID_TXT_STATUS, LoadLocalizedString(IDS_NFO_STATE_CONN_SCRIPT));
+    }
 
-    // Create the filename of the logfile
+    /* Create the filename of the logfile */
     TCHAR script_log_filename[MAX_PATH];
-    _sntprintf_0(script_log_filename, _T("%s\\%s_up.log"), o.log_dir, c->config_name);
+    _sntprintf_0(script_log_filename, _T("%ls\\%ls_up.log"), o.log_dir, c->config_name);
 
-    // Create the log file
+    /* Create the log file */
     SECURITY_ATTRIBUTES sa;
     CLEAR(sa);
     sa.nLength = sizeof(SECURITY_ATTRIBUTES);
     sa.lpSecurityDescriptor = NULL;
     sa.bInheritHandle = TRUE;
 
-    HANDLE logfile_handle = CreateFile(script_log_filename, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
-                                       &sa, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-
-    CLEAR(si);
-    CLEAR(pi);
+    HANDLE logfile_handle = CreateFile(script_log_filename,
+                                       GENERIC_WRITE,
+                                       FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                       &sa,
+                                       CREATE_ALWAYS,
+                                       FILE_ATTRIBUTE_NORMAL,
+                                       NULL);
 
     /* fill in STARTUPINFO struct */
     GetStartupInfo(&si);
@@ -163,45 +188,74 @@ RunConnectScript(connection_t *c, int run_as_service)
     WCHAR *env = c->es ? merge_env_block(c->es) : NULL;
     DWORD flags = CREATE_UNICODE_ENVIRONMENT;
 
-    if (!CreateProcess(NULL, cmdline, NULL, NULL, TRUE,
-                       (o.show_script_window ? flags|CREATE_NEW_CONSOLE : flags|CREATE_NO_WINDOW),
-                       env, c->config_dir, &si, &pi))
+    if (!CreateProcess(
+            NULL,
+            cmdline,
+            NULL,
+            NULL,
+            TRUE,
+            (o.show_script_window ? flags | CREATE_NEW_CONSOLE : flags | CREATE_NO_WINDOW),
+            env,
+            c->config_dir,
+            &si,
+            &pi))
     {
         PrintDebug(L"CreateProcess: error = %lu", GetLastError());
-        ShowLocalizedMsg(IDS_ERR_RUN_CONN_SCRIPT, cmdline);
-        free(env);
-        return;
+        ShowLocalizedMsgEx(MB_OK | MB_ICONERROR,
+                           c->hwndStatus,
+                           TEXT(PACKAGE_NAME),
+                           IDS_ERR_RUN_CONN_SCRIPT,
+                           cmdline);
+        goto out;
     }
 
     if (o.connectscript_timeout == 0)
+    {
         goto out;
+    }
 
-    for (i = 0; i <= (int) o.connectscript_timeout; i++)
+    for (i = 0; i <= (int)o.connectscript_timeout; i++)
     {
         if (!GetExitCodeProcess(pi.hProcess, &exit_code))
         {
-            ShowLocalizedMsg(IDS_ERR_GET_EXIT_CODE, cmdline);
+            ShowLocalizedMsgEx(MB_OK | MB_ICONERROR,
+                               c->hwndStatus,
+                               TEXT(PACKAGE_NAME),
+                               IDS_ERR_GET_EXIT_CODE,
+                               cmdline);
             goto out;
         }
 
         if (exit_code != STILL_ACTIVE)
         {
             if (exit_code != 0)
-                ShowLocalizedMsg(IDS_ERR_CONN_SCRIPT_FAILED, exit_code);
+            {
+                ShowLocalizedMsgEx(MB_OK | MB_ICONERROR,
+                                   c->hwndStatus,
+                                   TEXT(PACKAGE_NAME),
+                                   IDS_ERR_CONN_SCRIPT_FAILED,
+                                   exit_code);
+            }
             goto out;
         }
 
-        Sleep(1000);
+        if (!OVPNMsgWait(1000, c->hwndStatus)) /* WM_QUIT -- do not popup error */
+        {
+            goto out;
+        }
     }
 
-    ShowLocalizedMsg(IDS_ERR_RUN_CONN_SCRIPT_TIMEOUT, o.connectscript_timeout);
+    ShowLocalizedMsgEx(MB_OK | MB_ICONERROR,
+                       c->hwndStatus,
+                       TEXT(PACKAGE_NAME),
+                       IDS_ERR_RUN_CONN_SCRIPT_TIMEOUT,
+                       o.connectscript_timeout);
 
 out:
     free(env);
-    CloseHandle(pi.hThread);
-    CloseHandle(pi.hProcess);
-    if (logfile_handle != NULL)
-        CloseHandle(logfile_handle);
+    CloseHandleEx(&pi.hThread);
+    CloseHandleEx(&pi.hProcess);
+    CloseHandleEx(&logfile_handle);
 }
 
 
@@ -215,33 +269,43 @@ RunDisconnectScript(connection_t *c, int run_as_service)
     struct _stat st;
     int i;
 
+    CLEAR(si);
+    CLEAR(pi);
+
     /* Cut off extention from config filename and add "_down.bat" */
     int len = _tcslen(c->config_file) - _tcslen(o.ext_string) - 1;
-    _sntprintf_0(cmdline, _T("%s\\%.*s_down.bat"), c->config_dir, len, c->config_file);
+    _sntprintf_0(cmdline, _T("%ls\\%.*ls_down.bat"), c->config_dir, len, c->config_file);
 
     /* Return if no script exists */
     if (_tstat(cmdline, &st) == -1)
+    {
         return;
+    }
 
     if (!run_as_service)
-        SetDlgItemText(c->hwndStatus, ID_TXT_STATUS, LoadLocalizedString(IDS_NFO_STATE_DISCONN_SCRIPT));
+    {
+        SetDlgItemText(
+            c->hwndStatus, ID_TXT_STATUS, LoadLocalizedString(IDS_NFO_STATE_DISCONN_SCRIPT));
+    }
 
-    // Create the filename of the logfile
+    /* Create the filename of the logfile */
     TCHAR script_log_filename[MAX_PATH];
-    _sntprintf_0(script_log_filename, _T("%s\\%s_down.log"), o.log_dir, c->config_name);
+    _sntprintf_0(script_log_filename, _T("%ls\\%ls_down.log"), o.log_dir, c->config_name);
 
-    // Create the log file
+    /* Create the log file */
     SECURITY_ATTRIBUTES sa;
     CLEAR(sa);
     sa.nLength = sizeof(SECURITY_ATTRIBUTES);
     sa.lpSecurityDescriptor = NULL;
     sa.bInheritHandle = TRUE;
 
-    HANDLE logfile_handle = CreateFile(script_log_filename, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
-                                       &sa, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-
-    CLEAR(si);
-    CLEAR(pi);
+    HANDLE logfile_handle = CreateFile(script_log_filename,
+                                       GENERIC_WRITE,
+                                       FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                       &sa,
+                                       CREATE_ALWAYS,
+                                       FILE_ATTRIBUTE_NORMAL,
+                                       NULL);
 
     /* fill in STARTUPINFO struct */
     GetStartupInfo(&si);
@@ -256,28 +320,32 @@ RunDisconnectScript(connection_t *c, int run_as_service)
     WCHAR *env = c->es ? merge_env_block(c->es) : NULL;
     DWORD flags = CREATE_UNICODE_ENVIRONMENT;
 
-    if (!CreateProcess(NULL, cmdline, NULL, NULL, TRUE,
-                       (o.show_script_window ? flags|CREATE_NEW_CONSOLE : flags|CREATE_NO_WINDOW),
-                       NULL, c->config_dir, &si, &pi))
+    if (!CreateProcess(
+            NULL,
+            cmdline,
+            NULL,
+            NULL,
+            TRUE,
+            (o.show_script_window ? flags | CREATE_NEW_CONSOLE : flags | CREATE_NO_WINDOW),
+            NULL,
+            c->config_dir,
+            &si,
+            &pi))
     {
-        free(env);
-        return;
+        goto out;
     }
 
-    for (i = 0; i <= (int) o.disconnectscript_timeout; i++)
+    for (i = 0; i <= (int)o.disconnectscript_timeout; i++)
     {
-        if (!GetExitCodeProcess(pi.hProcess, &exit_code))
+        if (!GetExitCodeProcess(pi.hProcess, &exit_code) || exit_code != STILL_ACTIVE
+            || !OVPNMsgWait(1000, c->hwndStatus)) /* WM_QUIT -- do not popup error */
+        {
             goto out;
-
-        if (exit_code != STILL_ACTIVE)
-            goto out;
-
-        Sleep(1000);
+        }
     }
 out:
     free(env);
-    CloseHandle(pi.hThread);
-    CloseHandle(pi.hProcess);
-    if (logfile_handle != NULL)
-        CloseHandle(logfile_handle);
+    CloseHandleEx(&pi.hThread);
+    CloseHandleEx(&pi.hProcess);
+    CloseHandleEx(&logfile_handle);
 }

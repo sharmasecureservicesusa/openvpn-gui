@@ -24,35 +24,42 @@
 
 #include <winsock2.h>
 
-typedef enum {
-    ready,
-    stop,
-    bytecount,
-    echo,
-    hold,
-    log,
-    password,
-    proxy,
-    state,
-    needok,
-    needstr,
-    pkcs11_id_count,
+typedef enum
+{
+    ready_,
+    stop_,
+    bytecount_,
+    echo_,
+    hold_,
+    log_,
+    password_,
+    proxy_,
+    state_,
+    needok_,
+    needstr_,
+    pkcs11_id_count_,
+    infomsg_,
+    timeout_,
+    validate_,
     mgmt_rtmsg_type_max
 } mgmt_rtmsg_type;
 
-typedef enum {
+typedef enum
+{
     regular,
     combined
 } mgmt_cmd_type;
 
 typedef void (*mgmt_msg_func)(connection_t *, char *);
 
-typedef struct {
+typedef struct
+{
     mgmt_rtmsg_type type;
     mgmt_msg_func handler;
 } mgmt_rtmsg_handler;
 
-typedef struct mgmt_cmd {
+typedef struct mgmt_cmd
+{
     struct mgmt_cmd *prev, *next;
     char *command;
     int size;
@@ -62,10 +69,13 @@ typedef struct mgmt_cmd {
 
 
 void InitManagement(const mgmt_rtmsg_handler *handler);
+
 BOOL OpenManagement(connection_t *);
+
 BOOL ManagementCommand(connection_t *, char *, mgmt_msg_func, mgmt_cmd_type);
 
 void OnManagement(SOCKET, LPARAM);
+
 void CloseManagement(connection_t *);
 
-#endif
+#endif /* ifndef MANAGE_H */

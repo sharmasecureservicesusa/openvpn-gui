@@ -52,95 +52,96 @@ ProxySettingsDialogFunc(HWND hwndDlg, UINT msg, WPARAM wParam, UNUSED LPARAM lPa
 
     switch (msg)
     {
-    case WM_INITDIALOG:
-        hIcon = LoadLocalizedIcon(ID_ICO_APP);
-        if (hIcon)
-        {
-            SendMessage(hwndDlg, WM_SETICON, (WPARAM) (ICON_SMALL), (LPARAM) (hIcon));
-            SendMessage(hwndDlg, WM_SETICON, (WPARAM) (ICON_BIG), (LPARAM) (hIcon));
-        }
-
-        /* Limit Port editbox to 5 chars. */
-        SendMessage(GetDlgItem(hwndDlg, ID_EDT_PROXY_PORT), EM_SETLIMITTEXT, 5, 0);
-
-        LoadProxySettings(hwndDlg);
-        break;
-
-    case WM_COMMAND:
-        switch (LOWORD(wParam))
-        {
-        case ID_RB_PROXY_OPENVPN:
-            if (HIWORD(wParam) == BN_CLICKED)
+        case WM_INITDIALOG:
+            hIcon = LoadLocalizedIcon(ID_ICO_APP);
+            if (hIcon)
             {
-                EnableWindow(GetDlgItem(hwndDlg, ID_RB_PROXY_HTTP), FALSE);
-                EnableWindow(GetDlgItem(hwndDlg, ID_RB_PROXY_SOCKS), FALSE);
-                EnableWindow(GetDlgItem(hwndDlg, ID_EDT_PROXY_ADDRESS), FALSE);
-                EnableWindow(GetDlgItem(hwndDlg, ID_EDT_PROXY_PORT), FALSE);
-                EnableWindow(GetDlgItem(hwndDlg, ID_TXT_PROXY_ADDRESS), FALSE);
-                EnableWindow(GetDlgItem(hwndDlg, ID_TXT_PROXY_PORT), FALSE);
+                SendMessage(hwndDlg, WM_SETICON, (WPARAM)(ICON_SMALL), (LPARAM)(hIcon));
+                SendMessage(hwndDlg, WM_SETICON, (WPARAM)(ICON_BIG), (LPARAM)(hIcon));
+            }
+
+            /* Limit Port editbox to 5 chars. */
+            SendMessage(GetDlgItem(hwndDlg, ID_EDT_PROXY_PORT), EM_SETLIMITTEXT, 5, 0);
+
+            LoadProxySettings(hwndDlg);
+            break;
+
+        case WM_COMMAND:
+            switch (LOWORD(wParam))
+            {
+                case ID_RB_PROXY_OPENVPN:
+                    if (HIWORD(wParam) == BN_CLICKED)
+                    {
+                        EnableWindow(GetDlgItem(hwndDlg, ID_RB_PROXY_HTTP), FALSE);
+                        EnableWindow(GetDlgItem(hwndDlg, ID_RB_PROXY_SOCKS), FALSE);
+                        EnableWindow(GetDlgItem(hwndDlg, ID_EDT_PROXY_ADDRESS), FALSE);
+                        EnableWindow(GetDlgItem(hwndDlg, ID_EDT_PROXY_PORT), FALSE);
+                        EnableWindow(GetDlgItem(hwndDlg, ID_TXT_PROXY_ADDRESS), FALSE);
+                        EnableWindow(GetDlgItem(hwndDlg, ID_TXT_PROXY_PORT), FALSE);
+                    }
+                    break;
+
+                case ID_RB_PROXY_MSIE:
+                    if (HIWORD(wParam) == BN_CLICKED)
+                    {
+                        EnableWindow(GetDlgItem(hwndDlg, ID_RB_PROXY_HTTP), FALSE);
+                        EnableWindow(GetDlgItem(hwndDlg, ID_RB_PROXY_SOCKS), FALSE);
+                        EnableWindow(GetDlgItem(hwndDlg, ID_EDT_PROXY_ADDRESS), FALSE);
+                        EnableWindow(GetDlgItem(hwndDlg, ID_EDT_PROXY_PORT), FALSE);
+                        EnableWindow(GetDlgItem(hwndDlg, ID_TXT_PROXY_ADDRESS), FALSE);
+                        EnableWindow(GetDlgItem(hwndDlg, ID_TXT_PROXY_PORT), FALSE);
+                    }
+                    break;
+
+                case ID_RB_PROXY_MANUAL:
+                    if (HIWORD(wParam) == BN_CLICKED)
+                    {
+                        EnableWindow(GetDlgItem(hwndDlg, ID_RB_PROXY_HTTP), TRUE);
+                        EnableWindow(GetDlgItem(hwndDlg, ID_RB_PROXY_SOCKS), TRUE);
+                        EnableWindow(GetDlgItem(hwndDlg, ID_EDT_PROXY_ADDRESS), TRUE);
+                        EnableWindow(GetDlgItem(hwndDlg, ID_EDT_PROXY_PORT), TRUE);
+                        EnableWindow(GetDlgItem(hwndDlg, ID_TXT_PROXY_ADDRESS), TRUE);
+                        EnableWindow(GetDlgItem(hwndDlg, ID_TXT_PROXY_PORT), TRUE);
+                    }
+                    break;
+
+                case ID_RB_PROXY_HTTP:
+                    if (HIWORD(wParam) == BN_CLICKED)
+                    {
+                        SetDlgItemText(hwndDlg, ID_EDT_PROXY_ADDRESS, o.proxy_http_address);
+                        SetDlgItemText(hwndDlg, ID_EDT_PROXY_PORT, o.proxy_http_port);
+                    }
+                    break;
+
+                case ID_RB_PROXY_SOCKS:
+                    if (HIWORD(wParam) == BN_CLICKED)
+                    {
+                        SetDlgItemText(hwndDlg, ID_EDT_PROXY_ADDRESS, o.proxy_socks_address);
+                        SetDlgItemText(hwndDlg, ID_EDT_PROXY_PORT, o.proxy_socks_port);
+                    }
+                    break;
             }
             break;
 
-        case ID_RB_PROXY_MSIE:
-            if (HIWORD(wParam) == BN_CLICKED)
+        case WM_NOTIFY:
+            psn = (LPPSHNOTIFY)lParam;
+            if (psn->hdr.code == (UINT)PSN_KILLACTIVE)
             {
-                EnableWindow(GetDlgItem(hwndDlg, ID_RB_PROXY_HTTP), FALSE);
-                EnableWindow(GetDlgItem(hwndDlg, ID_RB_PROXY_SOCKS), FALSE);
-                EnableWindow(GetDlgItem(hwndDlg, ID_EDT_PROXY_ADDRESS), FALSE);
-                EnableWindow(GetDlgItem(hwndDlg, ID_EDT_PROXY_PORT), FALSE);
-                EnableWindow(GetDlgItem(hwndDlg, ID_TXT_PROXY_ADDRESS), FALSE);
-                EnableWindow(GetDlgItem(hwndDlg, ID_TXT_PROXY_PORT), FALSE);
+                SetWindowLongPtr(
+                    hwndDlg, DWLP_MSGRESULT, (CheckProxySettings(hwndDlg) ? FALSE : TRUE));
+                return TRUE;
+            }
+            else if (psn->hdr.code == (UINT)PSN_APPLY)
+            {
+                SaveProxySettings(hwndDlg);
+                SetWindowLongPtr(hwndDlg, DWLP_MSGRESULT, PSNRET_NOERROR);
+                return TRUE;
             }
             break;
 
-        case ID_RB_PROXY_MANUAL:
-            if (HIWORD(wParam) == BN_CLICKED)
-            {
-                EnableWindow(GetDlgItem(hwndDlg, ID_RB_PROXY_HTTP), TRUE);
-                EnableWindow(GetDlgItem(hwndDlg, ID_RB_PROXY_SOCKS), TRUE);
-                EnableWindow(GetDlgItem(hwndDlg, ID_EDT_PROXY_ADDRESS), TRUE);
-                EnableWindow(GetDlgItem(hwndDlg, ID_EDT_PROXY_PORT), TRUE);
-                EnableWindow(GetDlgItem(hwndDlg, ID_TXT_PROXY_ADDRESS), TRUE);
-                EnableWindow(GetDlgItem(hwndDlg, ID_TXT_PROXY_PORT), TRUE);
-            }
-            break;
-
-        case ID_RB_PROXY_HTTP:
-            if (HIWORD(wParam) == BN_CLICKED)
-            {
-                SetDlgItemText(hwndDlg, ID_EDT_PROXY_ADDRESS, o.proxy_http_address);
-                SetDlgItemText(hwndDlg, ID_EDT_PROXY_PORT, o.proxy_http_port);
-            }
-            break;
-
-        case ID_RB_PROXY_SOCKS:
-            if (HIWORD(wParam) == BN_CLICKED)
-            {
-                SetDlgItemText(hwndDlg, ID_EDT_PROXY_ADDRESS, o.proxy_socks_address);
-                SetDlgItemText(hwndDlg, ID_EDT_PROXY_PORT, o.proxy_socks_port);
-            }
-            break;
-        }
-        break;
-
-    case WM_NOTIFY:
-        psn = (LPPSHNOTIFY) lParam;
-        if (psn->hdr.code == (UINT) PSN_KILLACTIVE)
-        {
-            SetWindowLongPtr(hwndDlg, DWLP_MSGRESULT, (CheckProxySettings(hwndDlg) ? FALSE : TRUE));
+        case WM_CLOSE:
+            EndDialog(hwndDlg, LOWORD(wParam));
             return TRUE;
-        }
-        else if (psn->hdr.code == (UINT) PSN_APPLY)
-        {
-            SaveProxySettings(hwndDlg);
-            SetWindowLongPtr(hwndDlg, DWLP_MSGRESULT, PSNRET_NOERROR);
-            return TRUE;
-        }
-        break;
-
-    case WM_CLOSE:
-        EndDialog(hwndDlg, LOWORD(wParam));
-        return TRUE;
     }
     return FALSE;
 }
@@ -175,7 +176,8 @@ CheckProxySettings(HWND hwndDlg)
         if ((port < 1) || (port > 65535))
         {
             /* proxy port range error */
-            ShowLocalizedMsg((http ? IDS_ERR_HTTP_PROXY_PORT_RANGE : IDS_ERR_SOCKS_PROXY_PORT_RANGE));
+            ShowLocalizedMsg(
+                (http ? IDS_ERR_HTTP_PROXY_PORT_RANGE : IDS_ERR_SOCKS_PROXY_PORT_RANGE));
             return 0;
         }
     }
@@ -249,26 +251,33 @@ SaveProxySettings(HWND hwndDlg)
         o.proxy_type = http;
         proxy_type_string[0] = _T('0');
 
-        GetDlgItemText(hwndDlg, ID_EDT_PROXY_ADDRESS, o.proxy_http_address,
-                    _countof(o.proxy_http_address));
-        GetDlgItemText(hwndDlg, ID_EDT_PROXY_PORT, o.proxy_http_port,
-                    _countof(o.proxy_http_port));
+        GetDlgItemText(
+            hwndDlg, ID_EDT_PROXY_ADDRESS, o.proxy_http_address, _countof(o.proxy_http_address));
+        GetDlgItemText(hwndDlg, ID_EDT_PROXY_PORT, o.proxy_http_port, _countof(o.proxy_http_port));
     }
     else
     {
         o.proxy_type = socks;
         proxy_type_string[0] = _T('1');
 
-        GetDlgItemText(hwndDlg, ID_EDT_PROXY_ADDRESS, o.proxy_socks_address,
-                    _countof(o.proxy_socks_address));
-        GetDlgItemText(hwndDlg, ID_EDT_PROXY_PORT, o.proxy_socks_port,
-                    _countof(o.proxy_socks_port));
+        GetDlgItemText(
+            hwndDlg, ID_EDT_PROXY_ADDRESS, o.proxy_socks_address, _countof(o.proxy_socks_address));
+        GetDlgItemText(
+            hwndDlg, ID_EDT_PROXY_PORT, o.proxy_socks_port, _countof(o.proxy_socks_port));
     }
 
     /* Open Registry for writing */
-    _sntprintf_0(proxy_subkey, _T("%s\\proxy"), GUI_REGKEY_HKCU);
-    if (RegCreateKeyEx(HKEY_CURRENT_USER, proxy_subkey, 0, _T(""), REG_OPTION_NON_VOLATILE,
-                       KEY_WRITE, NULL, &regkey, &dwDispos) != ERROR_SUCCESS)
+    _sntprintf_0(proxy_subkey, _T("%ls\\proxy"), GUI_REGKEY_HKCU);
+    if (RegCreateKeyEx(HKEY_CURRENT_USER,
+                       proxy_subkey,
+                       0,
+                       _T(""),
+                       REG_OPTION_NON_VOLATILE,
+                       KEY_WRITE,
+                       NULL,
+                       &regkey,
+                       &dwDispos)
+        != ERROR_SUCCESS)
     {
         /* error creating Registry-Key */
         ShowLocalizedMsg(IDS_ERR_CREATE_REG_HKCU_KEY, proxy_subkey);
@@ -297,17 +306,23 @@ GetProxyRegistrySettings()
     TCHAR proxy_subkey[MAX_PATH];
 
     /* Open Registry for reading */
-    _sntprintf_0(proxy_subkey, _T("%s\\proxy"), GUI_REGKEY_HKCU);
+    _sntprintf_0(proxy_subkey, _T("%ls\\proxy"), GUI_REGKEY_HKCU);
     status = RegOpenKeyEx(HKEY_CURRENT_USER, proxy_subkey, 0, KEY_READ, &regkey);
     if (status != ERROR_SUCCESS)
+    {
         return;
+    }
 
     /* get registry settings */
-    GetRegistryValue(regkey, _T("proxy_http_address"), o.proxy_http_address, _countof(o.proxy_http_address));
+    GetRegistryValue(
+        regkey, _T("proxy_http_address"), o.proxy_http_address, _countof(o.proxy_http_address));
     GetRegistryValue(regkey, _T("proxy_http_port"), o.proxy_http_port, _countof(o.proxy_http_port));
-    GetRegistryValue(regkey, _T("proxy_socks_address"), o.proxy_socks_address, _countof(o.proxy_socks_address));
-    GetRegistryValue(regkey, _T("proxy_socks_port"), o.proxy_socks_port, _countof(o.proxy_socks_port));
-    GetRegistryValue(regkey, _T("proxy_source"), proxy_source_string, _countof(proxy_source_string));
+    GetRegistryValue(
+        regkey, _T("proxy_socks_address"), o.proxy_socks_address, _countof(o.proxy_socks_address));
+    GetRegistryValue(
+        regkey, _T("proxy_socks_port"), o.proxy_socks_port, _countof(o.proxy_socks_port));
+    GetRegistryValue(
+        regkey, _T("proxy_source"), proxy_source_string, _countof(proxy_source_string));
     GetRegistryValue(regkey, _T("proxy_type"), proxy_type_string, _countof(proxy_type_string));
 
     if (proxy_source_string[0] == _T('0'))
@@ -338,49 +353,57 @@ ProxyAuthDialogFunc(HWND hwndDlg, UINT msg, WPARAM wParam, LPARAM lParam)
 
     switch (msg)
     {
-    case WM_INITDIALOG:
-        /* Set connection for this dialog and show it */
-        c = (connection_t *) lParam;
-        SetProp(hwndDlg, cfgProp, (HANDLE) c);
-        if (c->state == resuming)
-            ForceForegroundWindow(hwndDlg);
-        else
-            SetForegroundWindow(hwndDlg);
-        break;
-
-    case WM_COMMAND:
-        switch (LOWORD(wParam))
-        {
-        case ID_EDT_PROXY_USER:
-            if (HIWORD(wParam) == EN_UPDATE)
+        case WM_INITDIALOG:
+            /* Set connection for this dialog and show it */
+            c = (connection_t *)lParam;
+            TRY_SETPROP(hwndDlg, cfgProp, (HANDLE)c);
+            if (c->state == resuming)
             {
-                int len = Edit_GetTextLength((HWND) lParam);
-                EnableWindow(GetDlgItem(hwndDlg, IDOK), (len ? TRUE : FALSE));
+                ForceForegroundWindow(hwndDlg);
+            }
+            else
+            {
+                SetForegroundWindow(hwndDlg);
             }
             break;
 
-        case IDOK:
-            c = (connection_t *) GetProp(hwndDlg, cfgProp);
-            proxy_type = (c->proxy_type == http ? "HTTP" : "SOCKS");
+        case WM_COMMAND:
+            switch (LOWORD(wParam))
+            {
+                case ID_EDT_PROXY_USER:
+                    if (HIWORD(wParam) == EN_UPDATE)
+                    {
+                        int len = Edit_GetTextLength((HWND)lParam);
+                        EnableWindow(GetDlgItem(hwndDlg, IDOK), (len ? TRUE : FALSE));
+                    }
+                    break;
 
-            snprintf(fmt, sizeof(fmt), "username \"%s Proxy\" \"%%s\"", proxy_type);
-            ManagementCommandFromInput(c, fmt, hwndDlg, ID_EDT_PROXY_USER);
+                case IDOK:
+                    TRY_GETPROP(hwndDlg, cfgProp, c, FALSE);
+                    proxy_type = (c->proxy_type == http ? "HTTP" : "SOCKS");
 
-            snprintf(fmt, sizeof(fmt), "password \"%s Proxy\" \"%%s\"", proxy_type);
-            ManagementCommandFromInput(c, fmt, hwndDlg, ID_EDT_PROXY_PASS);
+                    snprintf(fmt, sizeof(fmt), "username \"%s Proxy\" \"%%s\"", proxy_type);
+                    ManagementCommandFromInput(c, fmt, hwndDlg, ID_EDT_PROXY_USER);
 
+                    snprintf(fmt, sizeof(fmt), "password \"%s Proxy\" \"%%s\"", proxy_type);
+                    ManagementCommandFromInput(c, fmt, hwndDlg, ID_EDT_PROXY_PASS);
+
+                    EndDialog(hwndDlg, LOWORD(wParam));
+                    return TRUE;
+            }
+            break;
+
+        case WM_OVPN_STATE: /* state changed -- destroy the dialog */
             EndDialog(hwndDlg, LOWORD(wParam));
             return TRUE;
-        }
-        break;
 
-    case WM_CLOSE:
-        EndDialog(hwndDlg, LOWORD(wParam));
-        return TRUE;
+        case WM_CLOSE:
+            EndDialog(hwndDlg, LOWORD(wParam));
+            return TRUE;
 
-    case WM_NCDESTROY:
-        RemoveProp(hwndDlg, cfgProp);
-        break;
+        case WM_NCDESTROY:
+            RemoveProp(hwndDlg, cfgProp);
+            break;
     }
     return FALSE;
 }
@@ -390,11 +413,15 @@ void
 QueryProxyAuth(connection_t *c, proxy_t type)
 {
     c->proxy_type = type;
-    LocalizedDialogBoxParam(ID_DLG_PROXY_AUTH, ProxyAuthDialogFunc, (LPARAM) c);
+    LocalizedDialogBoxParamEx(ID_DLG_PROXY_AUTH, c->hwndStatus, ProxyAuthDialogFunc, (LPARAM)c);
 }
 
 
-typedef enum { HTTPS_URL, SOCKS_URL } url_scheme;
+typedef enum
+{
+    HTTPS_URL,
+    SOCKS_URL
+} url_scheme;
 static LPCWSTR
 UrlSchemeStr(const url_scheme scheme)
 {
@@ -424,31 +451,31 @@ QueryWindowsProxySettings(const url_scheme scheme, LPCSTR host)
         LPWSTR old_url = auto_config_url;
         DWORD flags = WINHTTP_AUTO_DETECT_TYPE_DHCP | WINHTTP_AUTO_DETECT_TYPE_DNS_A;
         if (WinHttpDetectAutoProxyConfigUrl(flags, &auto_config_url))
+        {
             GlobalFree(old_url);
+        }
     }
 
     if (auto_config_url)
     {
-        HINTERNET session = WinHttpOpen(NULL, WINHTTP_ACCESS_TYPE_NO_PROXY,
-            WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+        HINTERNET session = WinHttpOpen(
+            NULL, WINHTTP_ACCESS_TYPE_NO_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
         if (session)
         {
-            int size = _snwprintf(NULL, 0, L"%s://%S", UrlSchemeStr(scheme), host) + 1;
+            int size = _scwprintf(L"%ls://%hs", UrlSchemeStr(scheme), host) + 1;
             LPWSTR url = malloc(size * sizeof(WCHAR));
             if (url)
             {
-                _snwprintf(url, size, L"%s://%S", UrlSchemeStr(scheme), host);
+                _snwprintf_s(url, size, _TRUNCATE, L"%ls://%hs", UrlSchemeStr(scheme), host);
 
                 LPWSTR old_proxy = proxy;
                 WINHTTP_PROXY_INFO proxy_info;
-                WINHTTP_AUTOPROXY_OPTIONS options = {
-                    .fAutoLogonIfChallenged = TRUE,
-                    .dwFlags = WINHTTP_AUTOPROXY_CONFIG_URL,
-                    .lpszAutoConfigUrl = auto_config_url,
-                    .dwAutoDetectFlags = 0,
-                    .lpvReserved = NULL,
-                    .dwReserved = 0
-                };
+                WINHTTP_AUTOPROXY_OPTIONS options = { .fAutoLogonIfChallenged = TRUE,
+                                                      .dwFlags = WINHTTP_AUTOPROXY_CONFIG_URL,
+                                                      .lpszAutoConfigUrl = auto_config_url,
+                                                      .dwAutoDetectFlags = 0,
+                                                      .lpvReserved = NULL,
+                                                      .dwReserved = 0 };
 
                 if (WinHttpGetProxyForUrl(session, url, &options, &proxy_info))
                 {
@@ -468,14 +495,16 @@ QueryWindowsProxySettings(const url_scheme scheme, LPCSTR host)
 
 
 static VOID
-ParseProxyString(LPWSTR proxy_str, url_scheme scheme,
-                 LPCSTR *type, LPCWSTR *host, LPCWSTR *port)
+ParseProxyString(LPWSTR proxy_str, url_scheme scheme, LPCSTR *type, LPCWSTR *host, LPCWSTR *port)
 {
     if (proxy_str == NULL)
+    {
         return;
+    }
 
     LPCWSTR delim = L"; ";
-    LPWSTR token = wcstok(proxy_str, delim);
+    LPWSTR ctx = NULL;
+    LPWSTR token = wcstok_s(proxy_str, delim, &ctx);
 
     LPCWSTR scheme_str = UrlSchemeStr(scheme);
     LPCWSTR socks_str = UrlSchemeStr(SOCKS_URL);
@@ -513,9 +542,13 @@ ParseProxyString(LPWSTR proxy_str, url_scheme scheme,
         {
             LPWSTR server = token;
             if (css)
+            {
                 server = css + 3;
+            }
             else if (eq)
+            {
                 server = eq + 1;
+            }
 
             /* IPv6 addresses are surrounded by brackets */
             LPWSTR port_delim;
@@ -524,7 +557,9 @@ ParseProxyString(LPWSTR proxy_str, url_scheme scheme,
                 server += 1;
                 LPWSTR end = wcschr(server, ']');
                 if (end == NULL)
+                {
                     continue;
+                }
                 *end++ = '\0';
 
                 port_delim = (*end == ':' ? end : NULL);
@@ -533,19 +568,25 @@ ParseProxyString(LPWSTR proxy_str, url_scheme scheme,
             {
                 port_delim = wcsrchr(server, ':');
                 if (port_delim)
+                {
                     *port_delim = '\0';
+                }
             }
 
             *type = (scheme == HTTPS_URL ? "HTTP" : "SOCKS");
             *host = server;
             if (port_delim)
+            {
                 *port = port_delim + 1;
+            }
             else
-                *port = (scheme == HTTPS_URL ? L"80": L"1080");
+            {
+                *port = (scheme == HTTPS_URL ? L"80" : L"1080");
+            }
 
             break;
         }
-        token = wcstok(NULL, delim);
+        token = wcstok_s(NULL, delim, &ctx);
     }
 }
 
@@ -560,17 +601,23 @@ OnProxy(connection_t *c, char *line)
     LPSTR proto, host;
     char *pos = strchr(line, ',');
     if (pos == NULL)
+    {
         return;
+    }
 
     proto = ++pos;
     pos = strchr(pos, ',');
     if (pos == NULL)
+    {
         return;
+    }
 
     *pos = '\0';
     host = ++pos;
     if (host[0] == '\0')
+    {
         return;
+    }
 
     LPCSTR type = "NONE";
     LPCWSTR addr = L"", port = L"";
